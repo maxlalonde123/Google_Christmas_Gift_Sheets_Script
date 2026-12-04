@@ -1,0 +1,23 @@
+function onEdit(e)
+{
+  let sheet = SpreadsheetApp.getActiveSheet()
+  let addRow = true
+  let row = 2
+  let column = 2
+
+
+  while (sheet.getRange(row, column).getBackgrounds() != '#93c47d')
+  {
+    if (sheet.getRange(row, column).getValue() == '')
+    {
+      addRow = false
+    }
+
+    row = row + 1
+  }
+
+  if (addRow)
+  {
+    sheet.insertRowBefore(2)
+  }
+}

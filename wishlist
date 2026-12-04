@@ -1,0 +1,272 @@
+//Variable used for holding the link to the wishlist's respective gift sheet
+let counterPart = ""
+
+//This function is a wrapper for synch so that synch can be triggered by an edit and still take in the giftSheet argument. (This is all to make the move functions a bit faster)
+function synchWrapper()
+{
+  const giftSheet = SpreadsheetApp.openByUrl(counterPart)
+  synch(giftSheet)
+}
+
+//Synch data and update top ranked row colors
+function synch(giftSheet)
+{
+  const wishlist = SpreadsheetApp.getActiveSpreadsheet()
+
+  //Synch data
+  const gsRow = getGiftSheetOffset(giftSheet)
+  giftSheet.getRange("A" + gsRow + ":D" + (gsRow + 499)).setValues(wishlist.getRange("A2:D501").getValues())
+
+  //Sort both sheets after synching
+  wishlist.getRange("A" + 2 + ":D501").sort({column: 1, ascending: true})
+  giftSheet.getRange("A" + gsRow + ":F" + (gsRow + 499)).sort({column: 1, ascending: true})
+
+  //Update colors on both sheets (kinda not needed now that sorting works but whatever)
+  let ranks = wishlist.getRange("A" + 2 + ":D501").getValues()
+  wishlist.getRange("A" + 2 + ":D501").setBackground("#ffffff")
+  giftSheet.getRange("A" + gsRow + ":D" + (gsRow + 499)).setBackground("#ffffff")
+  for (var i = 0; i < ranks.length; i++)
+  {
+    console.log(i)
+    if (ranks[i][0] == "1")
+    {
+      wishlist.getRange("A" + (2 + i) + ":D" + (2 + i)).setBackground("#ffd700")
+      giftSheet.getRange("A" + (gsRow + i) + ":D" + (gsRow + i)).setBackground("#ffd700")
+    }
+    else if (ranks[i][0] == "2")
+    {
+      wishlist.getRange("A" + (2 + i) + ":D" + (2 + i)).setBackground("#c0c0c0")
+      giftSheet.getRange("A" + (gsRow + i) + ":D" + (gsRow + i)).setBackground("#c0c0c0")
+    }
+    else if (ranks[i][0] == "3")
+    {
+      wishlist.getRange("A" + (2 + i) + ":D" + (2 + i)).setBackground("#cd7f32")
+      giftSheet.getRange("A" + (gsRow + i) + ":D" + (gsRow + i)).setBackground("#cd7f32")
+    }
+  }
+}
+
+//Helper
+function getGiftSheetOffset(giftSheet)
+{
+  let notFound = true
+  let offSet = 3
+
+  while (notFound)
+  {
+    if (giftSheet.getRange("B" + (offSet)).getBackground() == "#93c47d")
+    {
+      notFound = false
+      offSet += 1
+    }
+    
+    else
+    {
+      offSet += 1
+    }
+  }
+
+  return offSet
+}
+
+//Old code. Kept for archival purposes.
+
+////Main functions
+//function onOpen(e)
+//{
+//  //Create menu button
+//  //let ui = SpreadsheetApp.getUi();
+//  //ui.createMenu('Move Gift')
+//      //.addItem('Move up', 'moveUp')
+//      //.addItem('Move down', 'moveDown')
+//      //.addItem('Move to top of ranked', 'moveTop')
+//      //.addItem('Move to bottom of ranked', 'moveBottom')
+//      //.addToUi();
+//
+//  //Other stuff (?)
+//}
+//
+//function onEdit(e)
+//{
+//
+//}
+
+//Menu functions
+//function moveUp()
+//{
+//  //Get necissary vars for safety checks. Used later if checks are passed
+//  let wishlist = SpreadsheetApp.getActiveSheet();
+//  let row = wishlist.getCurrentCell().getRow();
+//  
+//  //Safety checks
+//  if (row - 1 == 1)
+//  {
+//    SpreadsheetApp.getUi().alert("Moving item to invalid section");
+//    return;
+//  }
+//
+//  if (row - 1 < getRankedRange()[0])
+//  {
+//    let response = SpreadsheetApp.getUi().alert("Warning: moving ranked gift out of ranked section", SpreadsheetApp.getUi().ButtonSet.OK_CANCEL);
+//
+//    if (response == SpreadsheetApp.getUi().Button.CANCEL)
+//    {
+//      return;
+//    }
+//  }
+//
+//  if (row - 1 == getRankedRange()[1])
+//  {
+//    let response = SpreadsheetApp.getUi().alert("Warning: moving unranked gift into ranked section", SpreadsheetApp.getUi().ButtonSet.OK_CANCEL);
+//
+//    if (response == SpreadsheetApp.getUi().Button.CANCEL)
+//    {
+//      return;
+//    }
+//  }
+//
+//  //*Update wishlist*
+//  let temp = wishlist.getRange(row - 1, 2, 1, 2).getValues();
+//  wishlist.getRange(row - 1, 2, 1, 2).setValues(wishlist.getRange(row, 2, 1, 2).getValues());
+//  wishlist.getRange(row, 2, 1, 2).setValues(temp);
+//
+//  wishlist.setCurrentCell(wishlist.getRange(row - 1, 2));
+//
+//  //*Update gift sheet*
+//  //Columns A-C
+//  let giftSheet = SpreadsheetApp.openByUrl(counterPart);
+//  synch(giftSheet);
+//
+//  //Columns D-E
+//  let gsRow = row + getGiftSheetOffset(giftSheet);
+//
+//  temp = giftSheet.getRange("D" + (gsRow - 1) + ":E" + (gsRow - 1)).getValues();
+//  giftSheet.getRange("D" + (gsRow - 1) + ":E" + (gsRow - 1)).setValues(giftSheet.getRange("D" + gsRow + ":E" + gsRow).getValues());
+//  giftSheet.getRange("D" + gsRow + ":E" + gsRow).setValues(temp);
+//}
+//
+//function moveDown()
+//{
+//  //Get necissary vars for safety checks. Used later if checks are passed
+//  let wishlist = SpreadsheetApp.getActiveSheet();
+//  let row = wishlist.getCurrentCell().getRow();
+//  
+//  //Safety checks
+//  if (row + 1 == getRankedRange()[1] + 1)
+//  {
+//    let response = SpreadsheetApp.getUi().alert("Warning: moving ranked gift out of ranked section", SpreadsheetApp.getUi().ButtonSet.OK_CANCEL);
+//
+//    if (response == SpreadsheetApp.getUi().Button.CANCEL)
+//    {
+//      return;
+//    }
+//  }
+//
+//  if (row + 1 == getRankedRange()[0])
+//  {
+//    let response = SpreadsheetApp.getUi().alert("Warning: moving unranked gift into ranked section", SpreadsheetApp.getUi().ButtonSet.OK_CANCEL);
+//
+//    if (response == SpreadsheetApp.getUi().Button.CANCEL)
+//    {
+//      return;
+//    }
+//  }
+//
+//  //*Update wishlist*
+//  let temp = wishlist.getRange(row + 1, 2, 1, 2).getValues();
+//  wishlist.getRange(row + 1, 2, 1, 2).setValues(wishlist.getRange(row, 2, 1, 2).getValues());
+//  wishlist.getRange(row, 2, 1, 2).setValues(temp);
+//
+//  wishlist.setCurrentCell(wishlist.getRange(row + 1, 2));
+//
+//  //*Update gift sheet*
+//  //Columns A-C
+//  let giftSheet = SpreadsheetApp.openByUrl(counterPart);
+//  synch(giftSheet);
+//
+//  //Columns D-E
+//  let gsRow = row + getGiftSheetOffset(giftSheet);
+//
+//  temp = giftSheet.getRange("D" + (gsRow + 1) + ":E" + (gsRow + 1)).getValues();
+//  giftSheet.getRange("D" + (gsRow + 1) + ":E" + (gsRow + 1)).setValues(giftSheet.getRange("D" + gsRow + ":E" + gsRow).getValues());
+//  giftSheet.getRange("D" + gsRow + ":E" + gsRow).setValues(temp); 
+//}
+//
+//function moveTop()
+//{
+//  //*Update wishlist*
+//  let wishlist = SpreadsheetApp.getActiveSheet();
+//  let row = wishlist.getCurrentCell().getRow();
+//  let topRankedRow = getRankedRange()[0];
+//
+//  temp = wishlist.getRange(topRankedRow, 2, row - topRankedRow, 2).getValues();
+//  wishlist.getRange(topRankedRow, 2, 1, 2).setValues(wishlist.getRange(row, 2, 1, 2).getValues());
+//  wishlist.getRange(topRankedRow + 1, 2, row - topRankedRow, 2).setValues(temp);
+//
+//  wishlist.setCurrentCell(wishlist.getRange(topRankedRow, 2));
+//
+//  //*Update gift sheet*
+//  //Columns A-C
+//  let giftSheet = SpreadsheetApp.openByUrl(counterPart);
+//  synch(giftSheet);
+//
+//  
+//  //Columns D-E
+//  let gsRow = row + getGiftSheetOffset(giftSheet)
+//  let gsTopRankedRow = topRankedRow + getGiftSheetOffset(giftSheet)
+//
+//  temp = giftSheet.getRange("D" + gsTopRankedRow + ":E" + (gsRow - 1)).getValues();
+//  giftSheet.getRange("D" + gsTopRankedRow + ":E" + gsTopRankedRow).setValues(giftSheet.getRange("D" + gsRow + ":E" + gsRow).getValues());
+//  giftSheet.getRange("D" + (gsTopRankedRow + 1) + ":E" + gsRow).setValues(temp);
+//}
+//
+//function moveBottom()
+//{
+//  //*Update wishlist*
+//  let wishlist = SpreadsheetApp.getActiveSheet();
+//  let row = wishlist.getCurrentCell().getRow();
+//  let bottomRankedRow = getRankedRange()[1];
+//
+//  temp = wishlist.getRange(row + 1, 2, bottomRankedRow - row, 2).getValues();
+//  wishlist.getRange(bottomRankedRow, 2, 1, 2).setValues(wishlist.getRange(row, 2, 1, 2).getValues());
+//  wishlist.getRange(row, 2, bottomRankedRow - row, 2).setValues(temp);
+//
+//  wishlist.setCurrentCell(wishlist.getRange(bottomRankedRow, 2));
+//
+//  //*Update gift sheet*
+//  //Columns A-C
+//  let giftSheet = SpreadsheetApp.openByUrl(counterPart);
+//  synch(giftSheet);
+//
+//  //Columns D-E
+//  let gsRow = row + getGiftSheetOffset(giftSheet)
+//  let gsBottomRankedRow = bottomRankedRow + getGiftSheetOffset(giftSheet)
+//
+//  temp = giftSheet.getRange("D" + (gsRow + 1) + ":E" + gsBottomRankedRow).getValues();
+//  giftSheet.getRange("D" + gsBottomRankedRow + ":E" + gsBottomRankedRow).setValues(giftSheet.getRange("D" + gsRow + ":E" + gsRow).getValues());
+//  giftSheet.getRange("D" + gsRow + ":E" + (gsBottomRankedRow - 1)).setValues(temp);
+//}
+//
+////Helpers
+//function getRankedRange()
+//{
+//  let wishlist = SpreadsheetApp.getActiveSheet();
+//  let range = [];
+//
+//  for (var i = 2; i < 103; i++)
+//  {
+//    if (wishlist.getRange(i, 1).getValue() == true)
+//    {
+//      range.push(i);
+//    }
+//  }
+//
+//  if (range.length == 2)
+//  {
+//    return range;
+//  }
+//  else
+//  {
+//    return false;
+//  }
+//}
